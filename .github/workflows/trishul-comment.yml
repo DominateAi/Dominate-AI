@@ -1,0 +1,23 @@
+# Posts Trishul's PR comment on pull requests from forks. Fork PR runs get a
+# read-only token, so the scan saves its comment as an artifact and this
+# workflow (running in the base repo's context) posts it. It never checks out
+# or runs code from the PR; the artifact is treated as untrusted text.
+name: Trishul comment
+
+on:
+  workflow_run:
+    workflows: [Trishul]
+    types: [completed]
+
+permissions:
+  actions: read          # download the comment artifact
+  pull-requests: write   # post / update the one Trishul comment
+
+jobs:
+  comment:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.head_repository.full_name != github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: Armur-Ai/Trishul/comment@v0.2.0

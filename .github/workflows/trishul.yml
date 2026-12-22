@@ -1,0 +1,42 @@
+# Trishul PR security gate: reports only the security issues each PR introduces
+# (AI agent supply-chain, Vibe Top 10, leaked secrets). Docs: https://github.com/Armur-Ai/Trishul
+name: Trishul
+
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: read
+  pull-requests: write    # one PR comment, edited in place
+  security-events: write  # SARIF -> code scanning
+
+jobs:
+  trishul:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Armur-Ai/Trishul@v0.2.0
+        with:
+          min-severity: medium
+          # fail-on: high        # uncomment to block merges on new high/critical issues
+
+  # Optional: publish a self-hosted status badge committed to YOUR repo (no Trishul
+  # server). Enable by uncommenting; it needs contents:write on the push to main.
+  #  badge:
+  #    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+  #    needs: trishul
+  #    runs-on: ubuntu-latest
+  #    permissions: { contents: write }
+  #    steps:
+  #      - uses: actions/checkout@v4
+  #      - uses: Armur-Ai/Trishul@v0.2.0
+  #        with: { command: "badge --write .trishul/badge.json" }
+  #      - run: |
+  #          git config user.name trishul-bot
+  #          git config user.email trishul-bot@users.noreply.github.com
+  #          git add .trishul/badge.json
+  #          git commit -m "chore: update Trishul badge" || exit 0
+  #          git push
+  # Badge markdown: ![Trishul](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/OWNER/REPO/main/.trishul/badge.json)
